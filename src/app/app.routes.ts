@@ -4,7 +4,7 @@ export const routes: Routes = [
   {
     path: '',
     loadComponent: () =>
-      import('./pages/home/home.component').then((m) => m.HomeComponent),
+      import('./pages/superapp/superapp.component').then((m) => m.SuperappComponent),
   },
   {
     path: 'browse',

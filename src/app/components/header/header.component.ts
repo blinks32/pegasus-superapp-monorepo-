@@ -33,22 +33,10 @@ import { AuthService } from '../../services/auth.service';
           <a routerLink="/superapp" routerLinkActive="active">Super App</a>
           <a routerLink="/configure" routerLinkActive="active">Customize &amp; Build</a>
           <a routerLink="/analytics" routerLinkActive="active">Market Analytics</a>
-          <a routerLink="/browse" routerLinkActive="active">Browse</a>
         </nav>
 
         <!-- Right Actions -->
         <div class="header-actions">
-          <a routerLink="/cart" class="cart-btn" title="Shopping Cart">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-            </svg>
-            <span class="cart-badge" *ngIf="marketplace.cartCount() > 0">{{ marketplace.cartCount() }}</span>
-          </a>
-
-          <a routerLink="/sell" class="sell-link" *ngIf="auth.currentUser()" title="Sell Your Product">
-            💰 Sell
-          </a>
           <ng-container *ngIf="!auth.isAuthLoaded()">
             <div class="skeleton-avatar" style="width: 40px; height: 40px; border-radius: 50%; background: var(--pm-surface-muted); animation: pulse 1.5s infinite"></div>
           </ng-container>

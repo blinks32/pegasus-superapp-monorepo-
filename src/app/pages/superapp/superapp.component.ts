@@ -87,6 +87,23 @@ import { FooterComponent } from '../../components/footer/footer.component';
           </div>
         </div>
       </section>
+
+      <section class="pm-section alt">
+        <div class="pm-container">
+          <div class="split">
+            <div>
+              <h2 class="pm-heading-lg">Know your market before you spend</h2>
+              <p class="split-text">See market size, growth, typical fares and how people actually pay in your country — then price your Super App to win.</p>
+              <a routerLink="/analytics" class="pm-btn pm-btn-outline">Open market analytics</a>
+            </div>
+            <div>
+              <h2 class="pm-heading-lg">Ready when you are</h2>
+              <p class="split-text">Add your name, logo and colours, preview all five apps live, and request your branded build.</p>
+              <a routerLink="/configure" class="pm-btn pm-btn-primary">Customize &amp; build yours</a>
+            </div>
+          </div>
+        </div>
+      </section>
     </ion-content>
     <app-footer></app-footer>
   `,
@@ -114,6 +131,8 @@ import { FooterComponent } from '../../components/footer/footer.component';
     .app-card ul { margin: 0; padding-left: 18px; color: var(--pm-text-secondary); font-size: .9rem; line-height: 1.7; }
     .center-row { text-align: center; margin-top: 36px; }
     .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 30px; }
+    .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px; }
+    .split-text { color: var(--pm-text-secondary); line-height: 1.6; max-width: 480px; margin: 0 0 18px; }
     .feature { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; border: 1px solid var(--pm-border-light); border-radius: 16px; background: var(--pm-surface); }
     .feature span { color: var(--pm-text-secondary); font-size: .92rem; line-height: 1.5; }
   `]
