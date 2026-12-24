@@ -30,6 +30,23 @@ body {
   overflow-y: auto;
   overscroll-behavior-y: auto;
 }
+
+/* Ionic's core.css pins <body> (position:fixed; height/max-height:100%;
+   transform) for native app shells. On this website that locks the document
+   to the viewport height so the window can never scroll. Undo it. */
+html {
+  width: auto;
+  height: auto;
+}
+body {
+  position: static;
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  transform: none;
+  overflow: visible;
+}
 /*
  * Pegasus Market — Global Styles
  * Premium Light Theme for Code Marketplace
