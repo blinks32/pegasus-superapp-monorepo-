@@ -28,7 +28,13 @@ import { AuthService } from '../../services/auth.service';
           <span class="logo-text">selljust<span class="logo-accent">code</span></span>
         </a>
 
-        <!-- Navigation intentionally removed -->
+        <!-- Main navigation -->
+        <nav class="main-nav">
+          <a routerLink="/superapp" routerLinkActive="active">Super App</a>
+          <a routerLink="/configure" routerLinkActive="active">Customize &amp; Build</a>
+          <a routerLink="/analytics" routerLinkActive="active">Market Analytics</a>
+          <a routerLink="/browse" routerLinkActive="active">Browse</a>
+        </nav>
 
         <!-- Right Actions -->
         <div class="header-actions">
@@ -122,6 +128,25 @@ import { AuthService } from '../../services/auth.service';
       height: 64px;
       gap: 32px;
     }
+
+    .main-nav {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .main-nav a {
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: .92rem;
+      color: var(--pm-text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all .2s ease;
+    }
+    .main-nav a:hover { color: var(--pm-text-primary); background: var(--pm-surface-muted); }
+    .main-nav a.active { color: #fff; background: linear-gradient(135deg,#6366F1,#A855F7); }
+    @media (max-width: 860px) { .main-nav { display: none; } }
 
     .logo {
       display: flex;

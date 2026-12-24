@@ -75,6 +75,21 @@ export const routes: Routes = [
       import('./pages/sell/seller-dashboard.component').then((m) => m.SellerDashboardComponent),
   },
   {
+    path: 'superapp',
+    loadComponent: () =>
+      import('./pages/superapp/superapp.component').then((m) => m.SuperappComponent),
+  },
+  {
+    path: 'configure',
+    loadComponent: () =>
+      import('./pages/configure/configure.component').then((m) => m.ConfigureComponent),
+  },
+  {
+    path: 'analytics',
+    loadComponent: () =>
+      import('./pages/analytics/analytics.component').then((m) => m.AnalyticsComponent),
+  },
+  {
     path: '**',
     redirectTo: '',
   },

@@ -45,6 +45,23 @@ import { SeoService } from '../../services/seo.service';
 
 
 
+    <!-- Super App banner -->
+    <section class="pm-section superapp-banner">
+      <div class="pm-container">
+        <div class="banner-card">
+          <div>
+            <span class="banner-eyebrow">READY-TO-LAUNCH BUSINESS</span>
+            <h2>Buy the complete ride-hailing &amp; delivery Super App</h2>
+            <p>Rider, Driver, Vendor, Admin and Dispatch — put your name, logo and colours on all five, build your APKs, and start trading.</p>
+          </div>
+          <div class="banner-actions">
+            <a routerLink="/superapp" class="pm-btn pm-btn-outline">See what's included</a>
+            <a routerLink="/configure" class="pm-btn pm-btn-primary">Customize &amp; build yours</a>
+            <a routerLink="/analytics" class="pm-btn pm-btn-outline">Market analytics</a>
+          </div>
+        </div>
+      </div>
+    </section>
     <!-- ═══ ALL PRODUCTS (Debug: EmptyState Removed) ═══ -->
     <section class="pm-section">
       <div class="pm-container">
@@ -190,6 +207,13 @@ import { SeoService } from '../../services/seo.service';
     @media (max-width: 480px) {
       .products-grid { grid-template-columns: 1fr; }
     }
+    .superapp-banner { padding-top: 8px; }
+    .banner-card { display: flex; justify-content: space-between; align-items: center; gap: 28px; flex-wrap: wrap; padding: 34px; border-radius: 24px; color: #fff; background: linear-gradient(120deg, #312E81 0%, #6366F1 45%, #A855F7 100%); }
+    .banner-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 2px; opacity: .85; }
+    .banner-card h2 { margin: 10px 0 10px; font-size: clamp(1.4rem, 3vw, 2rem); letter-spacing: -0.02em; }
+    .banner-card p { margin: 0; max-width: 560px; line-height: 1.6; opacity: .92; }
+    .banner-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .banner-actions .pm-btn-outline { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.5); }
   `]
 })
 export class HomeComponent implements OnInit {
