@@ -11,7 +11,24 @@
 
 /* Routed pages render as normal scrolling documents (no ion-content). */
 .page-content {
+  display: block;
+  width: 100%;
   min-height: 100vh;
+}
+
+/* Routed page components are custom elements (inline by default) — make them
+   block-level so the document can grow and the window can scroll it. */
+app-root {
+  display: block;
+  min-height: 100%;
+}
+app-root > *:not(router-outlet) {
+  display: block;
+  width: 100%;
+}
+body {
+  overflow-y: auto;
+  overscroll-behavior-y: auto;
 }
 /*
  * Pegasus Market — Global Styles
@@ -29,7 +46,7 @@
 }
 
 html, body {
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
