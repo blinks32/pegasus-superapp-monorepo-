@@ -10,10 +10,7 @@ import { SeoService } from './services/seo.service';
   imports: [IonApp, IonRouterOutlet],
   template: `
     <ion-app>
-      <!-- Animated page transitions can deadlock on fast/web navigation,
-           leaving the previous page visible until reload. This is a website,
-           so swap pages instantly instead. -->
-      <ion-router-outlet [animated]="false"></ion-router-outlet>
+      <ion-router-outlet></ion-router-outlet>
     </ion-app>
   `,
   styles: [],
