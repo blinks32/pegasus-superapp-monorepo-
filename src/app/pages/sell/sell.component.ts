@@ -16,7 +16,7 @@ import { AdminProject, ProductCategory } from '../../models/marketplace.models';
   imports: [CommonModule, RouterLink, FormsModule, IonContent, HeaderComponent, FooterComponent],
   template: `
     <app-header></app-header>
-    <ion-content>
+    <div class="page-content">
 
     <!-- Not logged in -->
     <div class="pm-container auth-gate" *ngIf="!auth.currentUser()">
@@ -390,7 +390,7 @@ import { AdminProject, ProductCategory } from '../../models/marketplace.models';
     </ng-container>
 
     <app-footer></app-footer>
-    </ion-content>
+    </div>
     
   `,
   styles: [`

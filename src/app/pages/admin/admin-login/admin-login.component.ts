@@ -14,7 +14,7 @@ import { AuthService } from '../../../services/auth.service';
   template: `
     <app-header></app-header>
 
-    <ion-content>
+    <div class="page-content">
     <main class="admin-login-page">
       <div class="pm-container">
         <div class="admin-login-wrapper">
@@ -63,7 +63,7 @@ import { AuthService } from '../../../services/auth.service';
       </div>
     </main>
     <app-footer></app-footer>
-    </ion-content>
+    </div>
 
     
   `,

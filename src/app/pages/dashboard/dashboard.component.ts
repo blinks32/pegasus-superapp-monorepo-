@@ -57,7 +57,7 @@ import { Topic } from '../../models/lms.models';
       </ion-toolbar>
     </ion-header>
 
-    <ion-content class="dashboard-content" [fullscreen]="true">
+    <div class="page-content" class="dashboard-content">
       <div class="dashboard-wrapper">
         <!-- Animated bg -->
         <div class="bg-orb orb-1"></div>
@@ -142,7 +142,7 @@ import { Topic } from '../../models/lms.models';
           </ion-row>
         </ion-grid>
       </div>
-    </ion-content>
+    </div>
   `,
   styles: [`
     .dashboard-content {

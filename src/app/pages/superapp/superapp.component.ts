@@ -11,7 +11,7 @@ import { FooterComponent } from '../../components/footer/footer.component';
   imports: [CommonModule, RouterLink, IonContent, HeaderComponent, FooterComponent],
   template: `
     <app-header></app-header>
-    <ion-content>
+    <div class="page-content">
       <section class="hero">
         <div class="pm-container">
           <span class="eyebrow">COMPLETE BUSINESS IN A BOX</span>
@@ -105,7 +105,7 @@ import { FooterComponent } from '../../components/footer/footer.component';
         </div>
       </section>
     <app-footer></app-footer>
-    </ion-content>
+    </div>
     
   `,
   styles: [`

@@ -8,6 +8,11 @@
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
+
+/* Routed pages render as normal scrolling documents (no ion-content). */
+.page-content {
+  min-height: 100vh;
+}
 /*
  * Pegasus Market — Global Styles
  * Premium Light Theme for Code Marketplace

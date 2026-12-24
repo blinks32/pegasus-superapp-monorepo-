@@ -16,7 +16,7 @@ import { FirestoreDatePipe } from '../../pipes/firestore-date.pipe';
   template: `
     <app-header></app-header>
 
-    <ion-content>
+    <div class="page-content">
     <main class="blogs-page">
       <section class="blogs-hero">
         <div class="pm-container">
@@ -67,7 +67,7 @@ import { FirestoreDatePipe } from '../../pipes/firestore-date.pipe';
       </div>
     </main>
     <app-footer></app-footer>
-    </ion-content>
+    </div>
 
     
   `,

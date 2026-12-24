@@ -19,7 +19,7 @@ interface AppPreview {
   imports: [CommonModule, FormsModule, RouterLink, IonContent, HeaderComponent, FooterComponent],
   template: `
     <app-header></app-header>
-    <ion-content>
+    <div class="page-content">
       <section class="page-head">
         <div class="pm-container">
           <span class="eyebrow">CUSTOMIZE YOUR BUSINESS</span>
@@ -147,7 +147,7 @@ interface AppPreview {
         </div>
       </section>
     <app-footer></app-footer>
-    </ion-content>
+    </div>
     
   `,
   styles: [`

@@ -13,7 +13,7 @@ import { AuthService } from '../../services/auth.service';
   imports: [CommonModule, FormsModule, RouterLink, IonContent, HeaderComponent, FooterComponent],
   template: `
     <app-header></app-header>
-    <ion-content>
+    <div class="page-content">
       <div class="pm-container">
         <div class="login-wrapper">
           <div class="login-card">
@@ -75,7 +75,7 @@ import { AuthService } from '../../services/auth.service';
         </div>
       </div>
     <app-footer></app-footer>
-    </ion-content>
+    </div>
     
   `,
   styles: [`

@@ -13,7 +13,7 @@ import { MarketplaceService } from '../../services/marketplace.service';
   template: `
     <app-header></app-header>
 
-    <ion-content>
+    <div class="page-content">
 
     <section class="cart-hero">
       <div class="pm-container">
@@ -113,7 +113,7 @@ import { MarketplaceService } from '../../services/marketplace.service';
     </div>
 
     <app-footer></app-footer>
-    </ion-content>
+    </div>
 
     
   `,

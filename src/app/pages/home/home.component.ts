@@ -15,7 +15,7 @@ import { SeoService } from '../../services/seo.service';
   imports: [CommonModule, RouterLink, FormsModule, IonContent, HeaderComponent, FooterComponent, ProductCardComponent],
   template: `
     <app-header></app-header>
-    <ion-content>
+    <div class="page-content">
     <!-- ═══ HERO SECTION ═══ -->
     <section class="hero">
       <div class="pm-container hero-content">
@@ -96,7 +96,7 @@ import { SeoService } from '../../services/seo.service';
       </div>
     </section>
     <app-footer></app-footer>
-    </ion-content>
+    </div>
 
     
   `,

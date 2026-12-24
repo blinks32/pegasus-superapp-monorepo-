@@ -16,7 +16,7 @@ import { AdminProject, ProductCategory } from '../../../models/marketplace.model
   template: `
     <app-header></app-header>
 
-    <ion-content>
+    <div class="page-content">
 
     <section class="submit-hero">
       <div class="pm-container">
@@ -344,7 +344,7 @@ import { AdminProject, ProductCategory } from '../../../models/marketplace.model
         </div>
       </form>
     <app-footer></app-footer>
-    </ion-content>
+    </div>
 
     
   `,

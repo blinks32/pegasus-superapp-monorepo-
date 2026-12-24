@@ -17,7 +17,7 @@ import { ProductCategory } from '../../models/marketplace.models';
   template: `
     <app-header></app-header>
 
-    <ion-content>
+    <div class="page-content">
 
     <div class="page-enter">
       <section class="browse-hero">
@@ -137,7 +137,7 @@ import { ProductCategory } from '../../models/marketplace.models';
     </div>
     </div>
     <app-footer></app-footer>
-    </ion-content>
+    </div>
     
   `,
   styles: [`

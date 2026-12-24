@@ -18,7 +18,7 @@ import { FirestoreDatePipe } from '../../pipes/firestore-date.pipe';
   template: `
     <app-header></app-header>
 
-    <ion-content>
+    <div class="page-content">
 
     <section class="admin-hero">
       <div class="pm-container">
@@ -321,7 +321,7 @@ import { FirestoreDatePipe } from '../../pipes/firestore-date.pipe';
       </div>
     </div>
     <app-footer></app-footer>
-    </ion-content>
+    </div>
 
     <!-- Blog Modal -->
     <div class="modal-overlay" *ngIf="showBlogModal" (click)="closeBlogModal()">

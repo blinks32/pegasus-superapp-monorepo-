@@ -31,7 +31,7 @@ interface Visit {
   imports: [CommonModule, FormsModule, RouterLink, IonContent, HeaderComponent, FooterComponent],
   template: `
     <app-header></app-header>
-    <ion-content>
+    <div class="page-content">
       <section class="page-head">
         <div class="pm-container">
           <span class="eyebrow">MARKET ANALYTICS</span>
@@ -177,7 +177,7 @@ interface Visit {
         </div>
       </section>
       <app-footer></app-footer>
-    </ion-content>
+    </div>
   `,
   styles: [`
     .page-head { padding: 56px 0 8px; text-align: center; }

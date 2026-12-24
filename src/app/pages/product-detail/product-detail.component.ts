@@ -23,7 +23,7 @@ import { FirestoreDatePipe } from '../../pipes/firestore-date.pipe';
   template: `
     <app-header></app-header>
 
-    <ion-content>
+    <div class="page-content">
 
     <!-- Loading Overlay -->
     <div class="loading-overlay" *ngIf="isLoading()">
@@ -424,7 +424,7 @@ import { FirestoreDatePipe } from '../../pipes/firestore-date.pipe';
       </section>
     </div>
     <app-footer></app-footer>
-    </ion-content>
+    </div>
 
     
   `,

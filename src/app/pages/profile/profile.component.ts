@@ -14,7 +14,7 @@ import { FirestoreDatePipe } from '../../pipes/firestore-date.pipe';
   template: `
     <app-header></app-header>
 
-    <ion-content>
+    <div class="page-content">
       <div class="profile-hero">
         <div class="pm-container">
           <h1 class="pm-heading-lg">My Profile</h1>
@@ -123,7 +123,7 @@ import { FirestoreDatePipe } from '../../pipes/firestore-date.pipe';
         </div>
       </div>
     <app-footer></app-footer>
-    </ion-content>
+    </div>
 
     
   `,
