@@ -320,6 +320,7 @@ import { FirestoreDatePipe } from '../../pipes/firestore-date.pipe';
         </div>
       </div>
     </div>
+    <app-footer></app-footer>
     </ion-content>
 
     <!-- Blog Modal -->
@@ -518,7 +519,7 @@ import { FirestoreDatePipe } from '../../pipes/firestore-date.pipe';
       </div>
     </div>
 
-    <app-footer></app-footer>
+    
   `,
   styles: [`
     .admin-hero {

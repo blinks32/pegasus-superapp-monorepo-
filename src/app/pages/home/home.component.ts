@@ -95,9 +95,10 @@ import { SeoService } from '../../services/seo.service';
         }
       </div>
     </section>
+    <app-footer></app-footer>
     </ion-content>
 
-    <app-footer></app-footer>
+    
   `,
   styles: [`
     /* ═══ HERO ═══ */

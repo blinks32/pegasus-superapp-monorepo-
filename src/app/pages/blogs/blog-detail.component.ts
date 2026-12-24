@@ -62,9 +62,10 @@ import { FirestoreDatePipe } from '../../pipes/firestore-date.pipe';
         </article>
       </div>
     </main>
+    <app-footer></app-footer>
     </ion-content>
 
-    <app-footer></app-footer>
+    
   `,
   styles: [`
     .blog-detail-page {

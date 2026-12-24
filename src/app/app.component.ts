@@ -42,7 +42,7 @@ export class AppComponent implements OnInit {
         requestAnimationFrame(() => {
           setTimeout(() => {
             const outlet = document.querySelector('ion-router-outlet');
-            const content = outlet?.querySelector('ion-content:not(.ion-page-hidden)') as any;
+            const content = outlet?.querySelector('.ion-page:not(.ion-page-hidden) ion-content') as any;
             content?.scrollToTop?.(0);
           }, 50);
         });

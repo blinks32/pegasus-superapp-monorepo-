@@ -112,9 +112,10 @@ import { MarketplaceService } from '../../services/marketplace.service';
       </aside>
     </div>
 
+    <app-footer></app-footer>
     </ion-content>
 
-    <app-footer></app-footer>
+    
   `,
   styles: [`
     .cart-hero {

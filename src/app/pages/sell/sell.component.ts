@@ -389,8 +389,9 @@ import { AdminProject, ProductCategory } from '../../models/marketplace.models';
       </div>
     </ng-container>
 
-    </ion-content>
     <app-footer></app-footer>
+    </ion-content>
+    
   `,
   styles: [`
     .auth-gate {

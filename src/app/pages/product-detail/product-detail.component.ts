@@ -423,9 +423,10 @@ import { FirestoreDatePipe } from '../../pipes/firestore-date.pipe';
         </div>
       </section>
     </div>
+    <app-footer></app-footer>
     </ion-content>
 
-    <app-footer></app-footer>
+    
   `,
   styles: [`
     /* Page transition */

@@ -146,8 +146,9 @@ interface AppPreview {
           </div>
         </div>
       </section>
-    </ion-content>
     <app-footer></app-footer>
+    </ion-content>
+    
   `,
   styles: [`
     .page-head { padding: 56px 0 8px; text-align: center; }

@@ -343,9 +343,10 @@ import { AdminProject, ProductCategory } from '../../../models/marketplace.model
           </button>
         </div>
       </form>
+    <app-footer></app-footer>
     </ion-content>
 
-    <app-footer></app-footer>
+    
   `,
   styles: [`
     .submit-hero {

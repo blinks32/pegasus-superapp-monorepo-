@@ -62,9 +62,10 @@ import { AuthService } from '../../../services/auth.service';
         </div>
       </div>
     </main>
+    <app-footer></app-footer>
     </ion-content>
 
-    <app-footer></app-footer>
+    
   `,
   styles: [
     `

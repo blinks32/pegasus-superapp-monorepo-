@@ -136,8 +136,9 @@ import { ProductCategory } from '../../models/marketplace.models';
       </main>
     </div>
     </div>
-    </ion-content>
     <app-footer></app-footer>
+    </ion-content>
+    
   `,
   styles: [`
     .browse-hero {

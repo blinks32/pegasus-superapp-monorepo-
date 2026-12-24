@@ -74,8 +74,9 @@ import { AuthService } from '../../services/auth.service';
           </div>
         </div>
       </div>
-    </ion-content>
     <app-footer></app-footer>
+    </ion-content>
+    
   `,
   styles: [`
     .login-page {

@@ -122,9 +122,10 @@ import { FirestoreDatePipe } from '../../pipes/firestore-date.pipe';
           </div>
         </div>
       </div>
+    <app-footer></app-footer>
     </ion-content>
 
-    <app-footer></app-footer>
+    
   `,
   styles: [`
     .profile-hero {

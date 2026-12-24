@@ -104,8 +104,9 @@ import { FooterComponent } from '../../components/footer/footer.component';
           </div>
         </div>
       </section>
-    </ion-content>
     <app-footer></app-footer>
+    </ion-content>
+    
   `,
   styles: [`
     .hero { padding: 72px 0 56px; text-align: center; background: linear-gradient(180deg, #ffffff 0%, #EEF2FF 100%); overflow: hidden; }
