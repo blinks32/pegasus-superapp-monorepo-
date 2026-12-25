@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { IonContent } from '@ionic/angular/standalone';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { HeaderComponent } from '../../components/header/header.component';
 import { FooterComponent } from '../../components/footer/footer.component';
 
@@ -11,6 +12,7 @@ interface AppPreview {
   label: string;
   icon: string;
   nameField: string;
+  url: string;
 }
 
 @Component({
@@ -24,7 +26,7 @@ interface AppPreview {
         <div class="pm-container">
           <span class="eyebrow">CUSTOMIZE YOUR BUSINESS</span>
           <h1>Make it yours in two minutes</h1>
-          <p>Your name, logo and colours are applied to all five apps. Watch the previews update as you type — then download your configuration or request your branded APK build.</p>
+          <p>Your name, logo and colours are applied to all five apps. Watch the live preview update as you type, then download your configuration or request your branded APK build.</p>
         </div>
       </section>
 
@@ -71,14 +73,14 @@ interface AppPreview {
               <label class="field">
                 <span>Currency</span>
                 <select [(ngModel)]="cfg.currency" name="currency">
-                  <option value="NGN">NGN — Nigerian Naira ₦</option>
-                  <option value="KES">KES — Kenyan Shilling</option>
-                  <option value="GHS">GHS — Ghana Cedi</option>
-                  <option value="ZAR">ZAR — South African Rand</option>
-                  <option value="USD">USD — US Dollar</option>
-                  <option value="EUR">EUR — Euro</option>
-                  <option value="GBP">GBP — British Pound</option>
-                  <option value="AED">AED — UAE Dirham</option>
+                  <option value="NGN">NGN - Nigerian Naira</option>
+                  <option value="KES">KES - Kenyan Shilling</option>
+                  <option value="GHS">GHS - Ghana Cedi</option>
+                  <option value="ZAR">ZAR - South African Rand</option>
+                  <option value="USD">USD - US Dollar</option>
+                  <option value="EUR">EUR - Euro</option>
+                  <option value="GBP">GBP - British Pound</option>
+                  <option value="AED">AED - UAE Dirham</option>
                 </select>
               </label>
               <label class="field">
@@ -98,7 +100,7 @@ interface AppPreview {
               </label>
             </div>
 
-            <h2 class="mt">App names <small>(optional — defaults to your business name + app)</small></h2>
+            <h2 class="mt">App names <small>(optional - defaults to your business name + app)</small></h2>
             <div class="grid2">
               <label class="field" *ngFor="let a of previews">
                 <span>{{ a.label }}</span>
@@ -108,9 +110,7 @@ interface AppPreview {
 
             <h2 class="mt">Build your APKs</h2>
             <p class="hint">
-              Download your configuration, then send the build request. We apply your branding,
-              compile the Android apps and email you the download links to test on real phones.
-              Automated instant builds are being connected — requests are currently fulfilled manually.
+              Download your configuration, then send the build request. We apply your branding, compile the Android apps and email you the download links to test on real phones.
             </p>
             <div class="actions">
               <button type="submit" class="pm-btn pm-btn-primary">Download configuration</button>
@@ -122,27 +122,37 @@ interface AppPreview {
 
           <!-- Live previews -->
           <div class="previews">
-            <h2>Live preview — all five apps</h2>
-            <div class="phones">
-              <div class="phone" *ngFor="let a of previews">
-                <div class="phone-head" [style.background]="cfg.primaryColor">
-                  <img *ngIf="logoDataUrl" [src]="logoDataUrl" class="mini-logo" alt="">
-                  <span *ngIf="!logoDataUrl" class="mini-logo fallback">{{ initial }}</span>
-                  <div class="head-text">
-                    <strong>{{ displayName(a) }}</strong>
-                    <small>{{ cfg.tagline || a.label }}</small>
-                  </div>
+            <div class="preview-head">
+              <h2>Live preview</h2>
+              <p class="preview-note">This is the real running app. Your brand name, colour and logo are shown in the phone header above it.</p>
+            </div>
+
+            <div class="app-tabs">
+              <button type="button" class="app-tab" *ngFor="let a of previews; let i = index" [class.active]="selected === i" (click)="selected = i">
+                <span class="tab-icon">{{ a.icon }}</span>
+                <span>{{ displayName(a) }}</span>
+              </button>
+            </div>
+
+            <div class="phone-frame" *ngIf="previews[selected] as a">
+              <div class="phone-notch"></div>
+              <div class="phone-head" [style.background]="cfg.primaryColor">
+                <img *ngIf="logoDataUrl" [src]="logoDataUrl" class="mini-logo" alt="">
+                <span *ngIf="!logoDataUrl" class="mini-logo fallback">{{ initial }}</span>
+                <div class="head-text">
+                  <strong>{{ displayName(a) }}</strong>
+                  <small>{{ cfg.tagline || a.label }}</small>
                 </div>
-                <div class="phone-body">
-                  <div class="fake-search">📍 {{ a.key === 'rider' ? 'Where to?' : 'Your dashboard' }}</div>
-                  <button class="fake-btn" [style.background]="cfg.primaryColor">{{ a.icon }} {{ a.key === 'rider' ? 'Book a ride' : a.key === 'driver' ? 'Go online' : a.key === 'vendor' ? 'View orders' : a.key === 'admin' ? 'Open admin' : 'Dispatch now' }}</button>
-                  <div class="fake-row"></div>
-                  <div class="fake-row short"></div>
-                  <div class="fake-row"></div>
-                </div>
-                <div class="phone-label">{{ a.label }}</div>
+              </div>
+              <div class="iframe-wrap">
+                <iframe [src]="safeUrl(a.url)" [title]="a.label + ' live preview'" loading="lazy" referrerpolicy="no-referrer"></iframe>
+              </div>
+              <div class="phone-foot">
+                <a [href]="a.url" target="_blank" rel="noopener" class="open-link">Open {{ a.label }} in new tab &rarr;</a>
               </div>
             </div>
+
+            <p class="preview-disclaimer">The live app above is the real demo. Your name, colour and logo will be baked into the built app you receive.</p>
           </div>
         </div>
       </section>
@@ -181,21 +191,26 @@ interface AppPreview {
     .hint { color: var(--pm-text-secondary); font-size: .92rem; line-height: 1.6; margin: 0; }
     .actions { display: flex; gap: 10px; flex-wrap: wrap; }
     .saved { color: #16A34A; font-size: .9rem; margin: 0; }
-    .previews h2 { margin: 4px 0 16px; font-size: 1.15rem; }
-    .phones { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
-    .phone { border: 1.5px solid var(--pm-border); border-radius: 26px; overflow: hidden; background: #fff; box-shadow: var(--pm-shadow-card); }
-    .phone-head { display: flex; align-items: center; gap: 10px; padding: 16px 14px; color: #fff; }
+    .preview-head h2 { margin: 4px 0 6px; font-size: 1.15rem; }
+    .preview-note { margin: 0 0 14px; color: var(--pm-text-secondary); font-size: .92rem; line-height: 1.5; }
+    .app-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .app-tab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 999px; border: 1.5px solid var(--pm-border); background: var(--pm-surface); font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; transition: all .2s ease; }
+    .app-tab:hover { border-color: #6366F1; }
+    .app-tab.active { background: linear-gradient(135deg,#6366F1,#A855F7); color: #fff; border-color: transparent; }
+    .tab-icon { font-size: 16px; line-height: 1; }
+    .phone-frame { max-width: 420px; margin: 0 auto; border: 10px solid #111827; border-bottom-width: 14px; border-radius: 40px; overflow: hidden; background: #fff; box-shadow: 0 24px 60px rgba(0,0,0,.18); }
+    .phone-notch { width: 38%; height: 26px; margin: 0 auto; background: #111827; border-radius: 0 0 18px 18px; }
+    .phone-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; color: #fff; }
     .mini-logo { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; background: rgba(255,255,255,.2); }
     .mini-logo.fallback { display: grid; place-items: center; font-weight: 800; }
     .head-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
     .head-text strong { font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .head-text small { font-size: .72rem; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .phone-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 150px; }
-    .fake-search { background: #F1F5F9; border-radius: 10px; padding: 10px 12px; font-size: .82rem; color: #64748B; }
-    .fake-btn { border: none; border-radius: 12px; color: #fff; font-weight: 700; font-size: .88rem; padding: 12px; cursor: default; }
-    .fake-row { height: 12px; border-radius: 6px; background: #E2E8F0; }
-    .fake-row.short { width: 60%; }
-    .phone-label { text-align: center; font-size: .8rem; font-weight: 700; color: var(--pm-text-secondary); padding: 10px; border-top: 1px solid var(--pm-border-light); }
+    .iframe-wrap { height: 640px; background: #f1f5f9; }
+    .iframe-wrap iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+    .phone-foot { padding: 10px 14px; text-align: center; border-top: 1px solid var(--pm-border-light); background: #fff; }
+    .open-link { font-size: .85rem; font-weight: 700; color: #6366F1; text-decoration: none; }
+    .preview-disclaimer { margin-top: 14px; text-align: center; color: var(--pm-text-secondary); font-size: .85rem; line-height: 1.5; }
   `]
 })
 export class ConfigureComponent {
@@ -217,14 +232,26 @@ export class ConfigureComponent {
   presets = ['#3880ff', '#8a2be2', '#10b981', '#0077bb', '#ff9800', '#e91e63', '#111827'];
   logoDataUrl: string | null = null;
   savedMsg = '';
+  selected = 0;
+  private urlCache = new Map<string, SafeResourceUrl>();
 
   previews: AppPreview[] = [
-    { key: 'rider', label: 'Rider App', icon: '🚖', nameField: 'riderName' },
-    { key: 'driver', label: 'Driver App', icon: '🚗', nameField: 'driverName' },
-    { key: 'vendor', label: 'Vendor App', icon: '🏪', nameField: 'vendorName' },
-    { key: 'admin', label: 'Admin App', icon: '🛠️', nameField: 'adminName' },
-    { key: 'dispatch', label: 'Dispatch App', icon: '🎧', nameField: 'dispatchName' },
+    { key: 'rider', label: 'Rider App', icon: '🚖', nameField: 'riderName', url: 'https://rider-mono.vercel.app' },
+    { key: 'driver', label: 'Driver App', icon: '🚗', nameField: 'driverName', url: 'https://driver-mono.vercel.app' },
+    { key: 'vendor', label: 'Vendor App', icon: '🏪', nameField: 'vendorName', url: 'https://vendormono.vercel.app' },
+    { key: 'admin', label: 'Admin App', icon: '🛠️', nameField: 'adminName', url: 'https://admin-mono-two.vercel.app' },
+    { key: 'dispatch', label: 'Dispatch App', icon: '🎧', nameField: 'dispatchName', url: 'https://pegasus-superapp-monorepo-9tuw.vercel.app' },
   ];
+
+  constructor(private sanitizer: DomSanitizer) {}
+
+  safeUrl(url: string): SafeResourceUrl {
+    const cached = this.urlCache.get(url);
+    if (cached) return cached;
+    const safe = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+    this.urlCache.set(url, safe);
+    return safe;
+  }
 
   get initial(): string {
     return (this.cfg.businessName || 'P').trim().charAt(0).toUpperCase() || 'P';
@@ -241,7 +268,7 @@ export class ConfigureComponent {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) { this.savedMsg = 'Logo is too large — please use an image under 2 MB.'; return; }
+    if (file.size > 2 * 1024 * 1024) { this.savedMsg = 'Logo is too large - please use an image under 2 MB.'; return; }
     const reader = new FileReader();
     reader.onload = () => { this.logoDataUrl = String(reader.result); this.savedMsg = ''; };
     reader.readAsDataURL(file);
@@ -252,8 +279,8 @@ export class ConfigureComponent {
   buildConfig() {
     return {
       ...this.cfg,
-      logo: this.logoDataUrl ? '(included — applied at build time)' : null,
-      apps: this.previews.map(a => ({ key: a.key, appName: this.displayName(a) })),
+      logo: this.logoDataUrl ? '(included - applied at build time)' : null,
+      apps: this.previews.map(a => ({ key: a.key, appName: this.displayName(a), demoUrl: a.url })),
       requestedAt: new Date().toISOString(),
     };
   }
@@ -278,11 +305,11 @@ export class ConfigureComponent {
       localStorage.setItem(key, JSON.stringify(list.slice(0, 10)));
     } catch { /* storage unavailable */ }
 
-    const subject = encodeURIComponent(`Super App APK build request — ${cfg.businessName || 'Pegasus'}`);
+    const subject = encodeURIComponent(`Super App APK build request - ${cfg.businessName || 'Pegasus'}`);
     const body = encodeURIComponent(
       `Hello SellJustCode team,\n\nPlease build my branded Super App APKs with this configuration:\n\n${JSON.stringify(cfg, null, 2)}\n\nBusiness contact:\nEmail: ${cfg.supportEmail}\nPhone: ${cfg.supportPhone}\n`
     );
-    this.savedMsg = 'Opening your email app with the request ready to send — just press Send. We reply with your APK download links.';
+    this.savedMsg = 'Opening your email app with the request ready to send - just press Send. We reply with your APK download links.';
     window.location.href = `mailto:chndth@gmail.com?subject=${subject}&body=${body}`;
   }
 }
