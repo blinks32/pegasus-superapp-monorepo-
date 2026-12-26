@@ -1,10 +1,54 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow all reads and writes for all collections
-    // This is for development - restrict in production
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(order) {
+      return isSignedIn() && order.userId == request.auth.uid;
+    }
+
+    // Public catalogue (unchanged behaviour).
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if isSignedIn();
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create, update, delete: if isSignedIn();
+      }
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow create, update: if isSignedIn() && request.auth.uid == userId;
+      allow delete: if false;
+    }
+
+    match /site_analytics/{analyticsId} {
+      // Visitors create their own event; only the owner (admin) can read.
+      allow create: if true;
+      allow read, update, delete: if isSignedIn() && request.auth.token.admin == true;
+    }
+
+    match /orders/{orderId} {
+      // Guests may create an order for themselves (ownerId = their guest id).
+      // Signed-in users may create orders for themselves.
+      allow create: if request.resource.data.ownerId is string
+        && request.resource.data.ownerId.size() > 0
+        && request.resource.data.status == 'queued'
+        && (request.resource.data.userId == null || isOwner(request.resource.data));
+      // Owners (signed-in uid match or guest ownerId) can read their orders.
+      // The worker (server) updates status/downloadUrls via the REST API as admin.
+      allow read: if isOwner(resource)
+        || resource.ownerId == request.headers['x-owner-id'];
+      allow update: if isOwner(resource);
+      allow delete: if false;
+    }
+
+    // Everything else is denied by default.
     match /{document=**} {
-      allow read, write: if true;
+      allow read, write: if false;
     }
   }
 }

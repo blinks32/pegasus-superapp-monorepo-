@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -6,6 +6,8 @@ import { IonContent } from '@ionic/angular/standalone';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { HeaderComponent } from '../../components/header/header.component';
 import { FooterComponent } from '../../components/footer/footer.component';
+import { OrdersService, SuperAppOrder } from '../../services/orders.service';
+import { AuthService } from '../../services/auth.service';
 
 interface AppPreview {
   key: string;
@@ -14,6 +16,14 @@ interface AppPreview {
   nameField: string;
   url: string;
 }
+
+const FALLBACK_ICONS: Record<string, string> = {
+  rider: 'R',
+  driver: 'D',
+  vendor: 'V',
+  admin: 'A',
+  dispatch: 'X',
+};
 
 @Component({
   selector: 'app-configure',
@@ -26,7 +36,7 @@ interface AppPreview {
         <div class="pm-container">
           <span class="eyebrow">CUSTOMIZE YOUR BUSINESS</span>
           <h1>Make it yours in two minutes</h1>
-          <p>Your name, logo and colours are applied to all five apps. Watch the live preview update as you type, then download your configuration or request your branded APK build.</p>
+          <p>Your name, logo and colours are applied to all five apps. Watch the live preview update as you type, choose a plan, and place your order - your build starts automatically.</p>
         </div>
       </section>
 
@@ -108,17 +118,30 @@ interface AppPreview {
               </label>
             </div>
 
-            <h2 class="mt">Build your APKs</h2>
-            <p class="hint">
-              Download your configuration, then send the build request. We apply your branding, compile the Android apps and email you the download links to test on real phones.
-            </p>
+            <h2 class="mt">Choose your plan</h2>
+            <div class="plan-pick">
+              <label class="plan-opt" *ngFor="let p of plans" [class.active]="selectedPlan === p.key">
+                <input type="radio" name="plan" [value]="p.key" [(ngModel)]="selectedPlan" (ngModelChange)="onPlanChange()">
+                <span class="plan-radio-dot"></span>
+                <span class="plan-opt-body">
+                  <strong>{{ p.name }}</strong>
+                  <small>{{ p.price }} - {{ p.period }}</small>
+                </span>
+              </label>
+            </div>
+            <p class="hint" *ngIf="selectedPlan !== 'enterprise'">You will be redirected to secure payment, then your build starts automatically. No payment details ever touch this site.</p>
+            <p class="hint" *ngIf="selectedPlan === 'enterprise'">We will scope your rollout and confirm the quote before building.</p>
+
             <div class="actions">
-              <button type="submit" class="pm-btn pm-btn-primary">Download configuration</button>
-              <button type="button" class="pm-btn pm-btn-outline" (click)="requestBuild()">Request APK build</button>
+              <button type="submit" class="pm-btn pm-btn-outline">Download configuration</button>
+              <button type="button" class="pm-btn pm-btn-primary" (click)="requestBuild()" [disabled]="submitting">
+                {{ submitting ? 'Submitting...' : (selectedPlan === 'enterprise' ? 'Request Enterprise build' : 'Pay & build my apps') }}
+              </button>
               <a routerLink="/analytics" class="pm-btn pm-btn-outline">Check your market first</a>
               <a routerLink="/pricing" class="pm-btn pm-btn-outline">See pricing</a>
             </div>
             <p class="saved" *ngIf="savedMsg">{{ savedMsg }}</p>
+            <p class="order-ok" *ngIf="lastOrderId">Order created. Watch its status update live below.</p>
           </form>
 
           <!-- Live previews -->
@@ -154,6 +177,21 @@ interface AppPreview {
             </div>
 
             <p class="preview-disclaimer">The live app above is the real demo. Your name, colour and logo will be baked into the built app you receive.</p>
+
+            <div class="orders-panel" *ngIf="myOrdersList.length">
+              <h3>My orders</h3>
+              <div class="order-row" *ngFor="let o of myOrdersList">
+                <div class="order-main">
+                  <strong>{{ o.config?.businessName || 'Pegasus' }} - {{ o.plan }}</strong>
+                  <span class="order-status" [class]="statusClass(o.status)">{{ o.status }}</span>
+                </div>
+                <p class="order-meta">{{ orderDate(o) }}<span *ngIf="o.buildId"> - Build {{ o.buildId.slice(0, 8) }}</span></p>
+                <p class="order-error" *ngIf="o.error">{{ o.error }}</p>
+                <div class="order-links" *ngIf="o.downloadUrls">
+                  <a *ngFor="let e of downloadEntries(o)" [href]="e.value" target="_blank" rel="noopener" class="order-link">{{ e.key }} APK</a>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -192,6 +230,17 @@ interface AppPreview {
     .hint { color: var(--pm-text-secondary); font-size: .92rem; line-height: 1.6; margin: 0; }
     .actions { display: flex; gap: 10px; flex-wrap: wrap; }
     .saved { color: #16A34A; font-size: .9rem; margin: 0; }
+    .order-ok { color: #16A34A; font-size: .9rem; margin: 0; font-weight: 700; }
+    .plan-pick { display: flex; flex-direction: column; gap: 10px; }
+    .plan-opt { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; border: 1.5px solid var(--pm-border); background: var(--pm-surface); cursor: pointer; transition: all .2s ease; }
+    .plan-opt:hover { border-color: #6366F1; }
+    .plan-opt.active { border-color: #6366F1; background: rgba(99,102,241,.06); box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+    .plan-opt input { position: absolute; opacity: 0; pointer-events: none; }
+    .plan-radio-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--pm-border); flex-shrink: 0; position: relative; }
+    .plan-opt.active .plan-radio-dot { border-color: #6366F1; }
+    .plan-opt.active .plan-radio-dot::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: #6366F1; }
+    .plan-opt-body { display: flex; flex-direction: column; line-height: 1.35; }
+    .plan-opt-body small { color: var(--pm-text-secondary); font-weight: 500; }
     .preview-head h2 { margin: 4px 0 6px; font-size: 1.15rem; }
     .preview-note { margin: 0 0 14px; color: var(--pm-text-secondary); font-size: .92rem; line-height: 1.5; }
     .app-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
@@ -212,9 +261,45 @@ interface AppPreview {
     .phone-foot { padding: 10px 14px; text-align: center; border-top: 1px solid var(--pm-border-light); background: #fff; }
     .open-link { font-size: .85rem; font-weight: 700; color: #6366F1; text-decoration: none; }
     .preview-disclaimer { margin-top: 14px; text-align: center; color: var(--pm-text-secondary); font-size: .85rem; line-height: 1.5; }
+    .orders-panel { margin-top: 22px; background: var(--pm-surface); border: 1px solid var(--pm-border-light); border-radius: 20px; padding: 20px; }
+    .orders-panel h3 { margin: 0 0 14px; }
+    .order-row { padding: 14px 0; border-top: 1px solid var(--pm-border-light); }
+    .order-row:first-of-type { border-top: none; padding-top: 0; }
+    .order-main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .order-status { font-size: .72rem; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: #E2E8F0; color: #475569; }
+    .order-status.st-queued { background: #FEF3C7; color: #92400E; }
+    .order-status.st-building { background: #DBEAFE; color: #1E40AF; }
+    .order-status.st-ready { background: #DCFCE7; color: #166534; }
+    .order-status.st-failed { background: #FEE2E2; color: #991B1B; }
+    .order-meta { margin: 4px 0 0; color: var(--pm-text-secondary); font-size: .85rem; }
+    .order-error { margin: 6px 0 0; color: #DC2626; font-size: .88rem; }
+    .order-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .order-link { font-size: .82rem; font-weight: 700; padding: 8px 12px; border-radius: 999px; background: #6366F1; color: #fff; text-decoration: none; }
   `]
 })
-export class ConfigureComponent {
+export class ConfigureComponent implements OnInit, OnDestroy {
+  private ordersSvc = inject(OrdersService);
+  private authSvc = inject(AuthService);
+  private subs: any[] = [];
+
+  selectedPlan = 'business';
+  submitting = false;
+  lastOrderId = '';
+  myOrdersList: SuperAppOrder[] = [];
+
+  plans = [
+    { key: 'starter', name: 'Starter', price: '$499', period: 'one-time setup' },
+    { key: 'business', name: 'Business', price: '$1,499', period: 'one-time setup' },
+    { key: 'enterprise', name: 'Enterprise', price: 'Custom', period: 'quote' },
+  ];
+
+  // Add your Lemon Squeezy / Paystack links here. Empty = email/worker fallback.
+  checkoutLinks: Record<string, string> = {
+    starter: '',
+    business: '',
+    enterprise: '',
+  };
+
   cfg: any = {
     businessName: '',
     tagline: '',
@@ -237,14 +322,39 @@ export class ConfigureComponent {
   private urlCache = new Map<string, SafeResourceUrl>();
 
   previews: AppPreview[] = [
-    { key: 'rider', label: 'Rider App', icon: '🚖', nameField: 'riderName', url: 'https://rider-mono.vercel.app' },
-    { key: 'driver', label: 'Driver App', icon: '🚗', nameField: 'driverName', url: 'https://driver-mono.vercel.app' },
-    { key: 'vendor', label: 'Vendor App', icon: '🏪', nameField: 'vendorName', url: 'https://vendormono.vercel.app' },
-    { key: 'admin', label: 'Admin App', icon: '🛠️', nameField: 'adminName', url: 'https://admin-mono-two.vercel.app' },
-    { key: 'dispatch', label: 'Dispatch App', icon: '🎧', nameField: 'dispatchName', url: 'https://pegasus-superapp-monorepo-9tuw.vercel.app' },
+    { key: 'rider', label: 'Rider App', icon: FALLBACK_ICONS['rider'], nameField: 'riderName', url: 'https://rider-mono.vercel.app' },
+    { key: 'driver', label: 'Driver App', icon: FALLBACK_ICONS['driver'], nameField: 'driverName', url: 'https://driver-mono.vercel.app' },
+    { key: 'vendor', label: 'Vendor App', icon: FALLBACK_ICONS['vendor'], nameField: 'vendorName', url: 'https://vendormono.vercel.app' },
+    { key: 'admin', label: 'Admin App', icon: FALLBACK_ICONS['admin'], nameField: 'adminName', url: 'https://admin-mono-two.vercel.app' },
+    { key: 'dispatch', label: 'Dispatch App', icon: FALLBACK_ICONS['dispatch'], nameField: 'dispatchName', url: 'https://pegasus-superapp-monorepo-9tuw.vercel.app' },
   ];
 
   constructor(private sanitizer: DomSanitizer) {}
+
+  ngOnInit() {
+    this.subs.push(
+      this.ordersSvc.myOrders(this.ordersSvc.currentOwnerId()).subscribe((list) => {
+        this.myOrdersList = list;
+      })
+    );
+  }
+
+  ngOnDestroy() {
+    this.subs.forEach((s) => s.unsubscribe());
+  }
+
+  onPlanChange() { this.savedMsg = ''; }
+
+  statusClass(status: string): string { return 'st-' + (status || 'queued'); }
+
+  orderDate(o: SuperAppOrder): string {
+    const d = (o as any).createdAt?.toDate?.() || null;
+    return d ? d.toLocaleString() : '';
+  }
+
+  downloadEntries(o: SuperAppOrder): { key: string; value: string }[] {
+    return Object.entries(o.downloadUrls || {}).map(([key, value]) => ({ key, value: String(value) }));
+  }
 
   safeUrl(url: string): SafeResourceUrl {
     const cached = this.urlCache.get(url);
@@ -297,20 +407,52 @@ export class ConfigureComponent {
     this.savedMsg = 'Configuration downloaded. Send it with your build request below.';
   }
 
-  requestBuild() {
+  async requestBuild() {
     const cfg = this.buildConfig();
-    try {
-      const key = 'superappBuildRequests';
-      const list = JSON.parse(localStorage.getItem(key) || '[]');
-      list.unshift({ at: cfg.requestedAt, businessName: cfg.businessName || 'Pegasus', currency: cfg.currency });
-      localStorage.setItem(key, JSON.stringify(list.slice(0, 10)));
-    } catch { /* storage unavailable */ }
+    const plan = this.plans.find(p => p.key === this.selectedPlan) || this.plans[1];
+    const signedInEmail = this.authSvc.currentUser()?.email || '';
 
-    const subject = encodeURIComponent(`Super App APK build request - ${cfg.businessName || 'Pegasus'}`);
-    const body = encodeURIComponent(
-      `Hello SellJustCode team,\n\nPlease build my branded Super App APKs with this configuration:\n\n${JSON.stringify(cfg, null, 2)}\n\nBusiness contact:\nEmail: ${cfg.supportEmail}\nPhone: ${cfg.supportPhone}\n`
-    );
-    this.savedMsg = 'Opening your email app with the request ready to send - just press Send. We reply with your APK download links.';
-    window.location.href = `mailto:chndth@gmail.com?subject=${subject}&body=${body}`;
+    if (this.selectedPlan !== 'enterprise' && !this.cfg.supportEmail && !signedInEmail) {
+      this.savedMsg = 'Please add your support email above so we can send your download links.';
+      return;
+    }
+
+    this.submitting = true;
+    this.savedMsg = '';
+
+    try {
+      const orderId = await this.ordersSvc.submitOrder(
+        plan.key,
+        plan.price,
+        cfg,
+        this.cfg.supportEmail || signedInEmail,
+        this.cfg.supportPhone || ''
+      );
+      this.lastOrderId = orderId;
+
+      const checkout = this.checkoutLinks[plan.key];
+      if (checkout) {
+        this.savedMsg = 'Order created. Redirecting to secure payment...';
+        window.location.href = checkout;
+        return;
+      }
+
+      if (this.selectedPlan === 'enterprise') {
+        const subject = encodeURIComponent(`Super App Enterprise build request - ${cfg.businessName || 'Pegasus'}`);
+        const body = encodeURIComponent(`Hello SellJustCode team,\n\nPlease build my branded Super App APKs.\n\nOrder ID: ${orderId}\nPlan: ${plan.name}\n\n${JSON.stringify(cfg, null, 2)}\n\nBusiness contact:\nEmail: ${cfg.supportEmail}\nPhone: ${cfg.supportPhone}\n`);
+        this.savedMsg = 'Opening your email app with the request ready to send - just press Send.';
+        window.location.href = `mailto:chndth@gmail.com?subject=${subject}&body=${body}`;
+      } else {
+        this.savedMsg = 'Order created. We will email your payment link and then build your apps. Your order status will appear below.';
+      }
+    } catch (e) {
+      console.error('Order submission failed:', e);
+      const subject = encodeURIComponent(`Super App APK build request - ${cfg.businessName || 'Pegasus'}`);
+      const body = encodeURIComponent(`Hello SellJustCode team,\n\nPlease build my branded Super App APKs with this configuration:\n\n${JSON.stringify(cfg, null, 2)}\n\nBusiness contact:\nEmail: ${cfg.supportEmail}\nPhone: ${cfg.supportPhone}\n`);
+      this.savedMsg = 'Online submission is unavailable right now - opening your email app instead.';
+      window.location.href = `mailto:chndth@gmail.com?subject=${subject}&body=${body}`;
+    } finally {
+      this.submitting = false;
+    }
   }
 }

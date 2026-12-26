@@ -95,6 +95,63 @@ export default {
       }
     }
 
+    // POST /order - create a Super App build order and trigger GitHub Actions
+    if (url.pathname === '/order' && request.method === 'POST') {
+      try {
+        const body = await request.json() as any;
+        const { order_id, owner_id, user_id, plan, config } = body;
+        if (!order_id || !config) {
+          return new Response(JSON.stringify({ success: false, error: 'Missing order_id or config' }), { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
+        }
+        const buildId = crypto.randomUUID();
+        const owner = owner_id || user_id || 'guest';
+        const key = `build:${owner}:${buildId}`;
+        await env.BUILD_STATUS.put(key, JSON.stringify({
+          order_id,
+          product_id: 'superapp',
+          product_name: config.businessName || 'Pegasus Super App',
+          plan,
+          status: 'queued',
+          timestamp: new Date().toISOString(),
+          prompt: 'Super App tenant build',
+        }));
+
+        if (env.GITHUB_TOKEN) {
+          const ghResponse = await fetch(`https://api.github.com/repos/blinks32/pegasus-superapp-monorepo/dispatches`, {
+            method: 'POST',
+            headers: {
+              'Accept': 'application/vnd.github.v3+json',
+              'Authorization': `Bearer ${env.GITHUB_TOKEN}`,
+              'User-Agent': 'Cloudflare-Worker'
+            },
+            body: JSON.stringify({
+              event_type: 'superapp_tenant_build',
+              client_payload: {
+                order_id,
+                owner_id: owner,
+                build_id: buildId,
+                plan: plan || 'business',
+                config: JSON.stringify(config),
+              }
+            })
+          });
+          if (!ghResponse.ok) {
+            const txt = await ghResponse.text();
+            console.error('GitHub dispatch failed:', txt);
+            await env.BUILD_STATUS.put(key, JSON.stringify({ order_id, status: 'failed', error: 'GitHub dispatch failed: ' + txt.slice(0, 300), updatedAt: new Date().toISOString() }));
+            return new Response(JSON.stringify({ success: false, build_id: buildId, error: 'dispatch_failed' }), { status: 502, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
+          }
+          await env.BUILD_STATUS.put(key, JSON.stringify({ order_id, status: 'compiling', updatedAt: new Date().toISOString() }));
+        } else {
+          console.warn('GITHUB_TOKEN not set - order recorded but build not dispatched');
+        }
+
+        return new Response(JSON.stringify({ success: true, build_id: buildId, order_id }), { headers: { 'Content-Type': 'application/json', ...corsHeaders } });
+      } catch (e: any) {
+        return new Response(JSON.stringify({ success: false, error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
+      }
+    }
+
     return new Response('Not found', { status: 404 });
   },
 
