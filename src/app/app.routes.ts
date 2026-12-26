@@ -90,6 +90,11 @@ export const routes: Routes = [
       import('./pages/analytics/analytics.component').then((m) => m.AnalyticsComponent),
   },
   {
+    path: 'pricing',
+    loadComponent: () =>
+      import('./pages/pricing/pricing.component').then((m) => m.PricingComponent),
+  },
+  {
     path: '**',
     redirectTo: '',
   },

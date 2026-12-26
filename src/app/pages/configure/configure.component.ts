@@ -116,6 +116,7 @@ interface AppPreview {
               <button type="submit" class="pm-btn pm-btn-primary">Download configuration</button>
               <button type="button" class="pm-btn pm-btn-outline" (click)="requestBuild()">Request APK build</button>
               <a routerLink="/analytics" class="pm-btn pm-btn-outline">Check your market first</a>
+              <a routerLink="/pricing" class="pm-btn pm-btn-outline">See pricing</a>
             </div>
             <p class="saved" *ngIf="savedMsg">{{ savedMsg }}</p>
           </form>

@@ -33,6 +33,7 @@ import { AuthService } from '../../services/auth.service';
           <a routerLink="/superapp" routerLinkActive="active">Super App</a>
           <a routerLink="/configure" routerLinkActive="active">Customize &amp; Build</a>
           <a routerLink="/analytics" routerLinkActive="active">Market Analytics</a>
+          <a routerLink="/pricing" routerLinkActive="active">Pricing</a>
         </nav>
 
         <!-- Right Actions -->

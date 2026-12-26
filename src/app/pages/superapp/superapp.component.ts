@@ -22,6 +22,7 @@ import { FooterComponent } from '../../components/footer/footer.component';
           <div class="cta-row">
             <a routerLink="/configure" class="pm-btn pm-btn-primary cta-lg">Customize your apps</a>
             <a routerLink="/analytics" class="pm-btn pm-btn-outline cta-lg">See market analytics</a>
+            <a routerLink="/pricing" class="pm-btn pm-btn-outline cta-lg">View pricing</a>
           </div>
           <p class="cta-note">No code to write. Preview every app with your name, logo and colours before you build.</p>
         </div>

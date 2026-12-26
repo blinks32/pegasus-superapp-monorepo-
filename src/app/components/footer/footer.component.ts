@@ -45,6 +45,7 @@ import { RouterLink } from '@angular/router';
               <li><a routerLink="/superapp">Overview</a></li>
               <li><a routerLink="/configure">Customize &amp; Build</a></li>
               <li><a routerLink="/analytics">Market Analytics</a></li>
+              <li><a routerLink="/pricing">Pricing</a></li>
             </ul>
           </div>
 
